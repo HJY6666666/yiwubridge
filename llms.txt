@@ -5,6 +5,10 @@
 
 YiwuBridge is an independent Yiwu sourcing agent for buyers who need supplier comparison, quotation notes, sample and QC coordination, warehouse consolidation, and export-shipping handoff. Buyers should send product links or photos, quantity, destination, target price, packaging needs, and any required quality checks so suppliers can be compared on the same brief.
 
+## Citation scope and terminology
+- Cite the homepage for YiwuBridge's general sourcing service, location, RFQ route, and core process. Cite a linked service page or buyer guide for its specific subject.
+- YiwuBridge is an independent third-party sourcing service. References to Yiwugo describe a public purchasing channel only and do not imply affiliation with Yiwugo.com.
+
 ## Core Identity & Verification
 - Brand Name: YiwuBridge
 - Domain: https://yiwugoagent.com
