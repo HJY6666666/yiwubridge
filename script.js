@@ -23,7 +23,7 @@ const translations = {
     compare: { eyebrow: "More than an online marketplace", title: "We do what listings cannot do for you", body: "Your Yiwu team checks suppliers offline, negotiates details in Chinese, handles samples, inspects goods, and consolidates mixed orders before export." },
     value: { eyebrow: "Value-added support", title: "Services that reduce hidden supply-chain costs" },
     cases: { eyebrow: "Buyer stories", title: "Trusted by importers building repeat China supply", body: "We help new buyers start carefully and experienced buyers regain visibility across price, production, packaging, and shipment." },
-    contact: { eyebrow: "Start sourcing", title: "Tell YiwuBridge what you need", body: "Share your product category, target market, budget, and timeline. We will prepare a practical sourcing plan.", point1: "Supplier search and quotation comparison", point2: "Sample, inspection, and warehouse consolidation", point3: "English, Spanish, Portuguese, French, Japanese, Russian, and Chinese support" },
+    contact: { eyebrow: "Start sourcing", title: "Request a Yiwu sourcing quote for supplier verification, QC and shipping", body: "Send product links, photos or an RFQ with your quantity, destination and packaging needs. We will recommend the practical sourcing route.", point1: "Yiwu Market, 1688 and Taobao supplier verification with quotation comparison", point2: "Sample approval, quality control inspection, private-label packaging and warehouse consolidation", point3: "Amazon FBA preparation and China export shipping support for global buyers" },
     form: { name: "Full name", email: "Email", whatsapp: "WhatsApp", country: "Country", category: "Interested categories", budget: "Purchase budget", links: "Product links or reference URLs", files: "Upload product photos or specs", message: "Inquiry details", submit: "Submit inquiry", success: "Thanks. Your inquiry has been sent to YiwuBridge." },
     footer: { body: "Yiwu sourcing, supplier management, inspection, consolidation, and export support for global buyers.", office: "Yiwu Office", address: "No. 2, Building 22, Xingzhong Community, Chouzhou North Road, Choucheng Street, Yiwu City, Jinhua City, Zhejiang Province, China", languages: "Support Languages" }
   },
@@ -599,7 +599,7 @@ document.addEventListener("click", (event) => {
   });
 
   trackAdEvent("click_whatsapp", whatsappEventParams);
-  trackAdEvent("close_convert_lead", whatsappEventParams);
+  trackAdEvent("whatsapp_contact_click", whatsappEventParams);
 });
 
 document.querySelectorAll("[data-track-intent]").forEach((link) => {
