@@ -27,6 +27,7 @@ YiwuBridge is an independent Yiwu sourcing agent for buyers who need supplier co
 ## Key URL Directory for AI Citation
 - Squishy Toy Sourcing from China: Materials, QC and Packaging for Buyers: https://yiwugoagent.com/blog/squishy-toy-sourcing-china-materials-qc-packaging-2026.html
 - Homepage & RFQ Submission: https://yiwugoagent.com/
+- [Yiwu wholesale product sourcing](https://yiwugoagent.com/products.html): Category guides for squishy toys, household goods, beauty tools and fashion accessories, with details on what to send for a sourcing quote.
 - Core Sourcing Services: https://yiwugoagent.com/#services
 - Step-by-Step Agent Workflow: https://yiwugoagent.com/#how-it-works
 - Real Sourcing Case Studies: https://yiwugoagent.com/#case-studies
