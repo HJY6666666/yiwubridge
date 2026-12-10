@@ -12,7 +12,7 @@ const translations = {
     hero: {
       eyebrow: "Yiwu sourcing agent for global buyers",
       title: "Yiwu sourcing agent for supplier quotes, QC and shipping",
-      subtitle: "Send a product link, photo or RFQ. Our Yiwu team compares suppliers, checks quality, consolidates orders and coordinates international shipping.",
+      subtitle: "Send a product link or reference, your order quantity and destination country. Our Yiwu team compares suppliers, checks quality and coordinates consolidated shipping.",
       cta: "Get a free sourcing quote",
       secondary: "Explore categories"
     },
@@ -522,20 +522,54 @@ if (leadForms.length) {
       if (field) field.value = value;
     });
 
+    if (form.id === "rfq-form") {
+      const submitButton = form.querySelector('button[type="submit"]');
+      const formStatus = form.querySelector(".form-status");
+
+      form.addEventListener("submit", async (event) => {
+        if (typeof window.fetch !== "function") return;
+        event.preventDefault();
+        if (submitButton.disabled) return;
+
+        const formData = new FormData(form);
+        submitButton.disabled = true;
+        formStatus.textContent = "Sending your quote request…";
+
+        try {
+          const response = await window.fetch(form.action, {
+            method: "POST",
+            headers: { Accept: "application/json" },
+            body: formData
+          });
+
+          if (!response.ok) {
+            formStatus.textContent = response.status === 429
+              ? "Too many requests. Please wait a moment, or send your inquiry on WhatsApp."
+              : "We couldn't send your request. Please try again or contact us on WhatsApp.";
+            submitButton.disabled = false;
+            return;
+          }
+        } catch {
+          formStatus.textContent = "We couldn't confirm delivery. You can follow up on WhatsApp.";
+          submitButton.disabled = false;
+          return;
+        }
+
+        trackAdEvent("generate_lead", { event_label: "contact_form", form_id: form.id });
+        window.location.assign(formData.get("_next"));
+      });
+      return;
+    }
+
     form.addEventListener("submit", () => {
-      const isLeadMagnet = form.hasAttribute("data-lead-magnet-form");
-    const leadEventParams = {
-        event_label: isLeadMagnet ? "supplier_qc_checklist" : "contact_form",
+      const leadEventParams = {
+        event_label: "supplier_qc_checklist",
         form_id: form.id || "lead_magnet_form"
-    };
-    trackAdEvent("generate_lead", leadEventParams);
-    trackAdEvent("qualify_lead", leadEventParams);
-      const formStatus = form.querySelector(".form-status") || document.querySelector("#formStatus");
-      if (formStatus) {
-        formStatus.textContent = isLeadMagnet
-          ? "Thanks — your checklist download is opening."
-          : t(languageSelect ? languageSelect.value : document.documentElement.lang, "form.success");
-      }
+      };
+      trackAdEvent("generate_lead", leadEventParams);
+      trackAdEvent("qualify_lead", leadEventParams);
+      const formStatus = form.querySelector(".form-status");
+      if (formStatus) formStatus.textContent = "Thanks — your checklist download is opening.";
     });
   });
 }
