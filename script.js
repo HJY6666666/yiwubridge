@@ -6,6 +6,11 @@ const WHATSAPP_CONFIG = {
   replyLabel: "Online | Reply within 5 mins"
 };
 
+const visitorGreeter = document.querySelector(".visitor-greeter");
+if (visitorGreeter && window.matchMedia("(min-width: 768px)").matches) {
+  visitorGreeter.open = true;
+}
+
 const translations = {
   en: {
     nav: { services: "Services", sourcing: "Yiwu sourcing", supplier: "Supplier matching", logistics: "Warehouse and logistics", products: "Products", support: "Support", audit: "Supplier audit", quality: "Quality control", photo: "Product photography", blog: "Blog", cases: "Cases", contact: "Contact", language: "Language" },

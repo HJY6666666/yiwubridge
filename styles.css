@@ -2613,6 +2613,113 @@ textarea {
   display: none;
 }
 
+.visitor-greeter {
+  position: fixed;
+  right: 22px;
+  bottom: 100px;
+  z-index: 31;
+  width: min(320px, calc(100vw - 32px));
+  overflow: hidden;
+  border: 1px solid rgba(13, 118, 110, 0.18);
+  border-radius: 18px;
+  background: #fffaf6;
+  box-shadow: 0 16px 40px rgba(8, 38, 36, 0.2);
+}
+
+.visitor-greeter summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 34px 9px 9px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.visitor-greeter summary::-webkit-details-marker {
+  display: none;
+}
+
+.visitor-greeter summary::after {
+  content: "−";
+  position: absolute;
+  right: 13px;
+  top: 12px;
+  color: var(--brand-dark);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.visitor-greeter:not([open]) summary::after {
+  content: "+";
+}
+
+.visitor-greeter summary img {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  object-fit: cover;
+  object-position: left center;
+}
+
+.visitor-greeter summary strong,
+.visitor-greeter summary small {
+  display: block;
+}
+
+.visitor-greeter summary strong {
+  color: var(--brand-dark);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.visitor-greeter summary small {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.visitor-greeter-content {
+  padding: 0 15px 15px;
+}
+
+.visitor-greeter-content p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.visitor-greeter-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.visitor-greeter-actions a {
+  flex: 1;
+  padding: 10px 8px;
+  border-radius: 8px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.visitor-greeter-actions a + a {
+  border: 1px solid var(--brand);
+  background: #fff;
+  color: var(--brand-dark);
+}
+
+@media (max-width: 767px) {
+  .visitor-greeter {
+    right: 12px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+}
+
 @media (max-width: 767px) {
   .homepage {
     padding-bottom: 78px;
