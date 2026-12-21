@@ -528,6 +528,19 @@ if (leadForms.length) {
     });
 
     if (form.id === "rfq-form") {
+      const quoteTopics = new Map([
+        ["drinkware", { label: "Water bottles and tumblers", example: "e.g. 500 ml stainless steel tumbler or supplier link" }],
+        ["jewelry-accessories", { label: "Yiwu District 1 jewelry and accessories", example: "e.g. stainless steel charm bracelet or supplier link" }]
+      ]);
+      const topic = params.get("quote");
+      const guide = quoteTopics.get(topic);
+      if (guide) {
+        const guideField = form.elements.namedItem("Guide Topic");
+        guideField.value = guide.label;
+        guideField.disabled = false;
+        form.elements.namedItem("Target Products").placeholder = guide.example;
+      }
+
       const submitButton = form.querySelector('button[type="submit"]');
       const formStatus = form.querySelector(".form-status");
 
@@ -560,7 +573,11 @@ if (leadForms.length) {
           return;
         }
 
-        trackAdEvent("generate_lead", { event_label: "contact_form", form_id: form.id });
+        trackAdEvent("generate_lead", {
+          event_label: "contact_form",
+          form_id: form.id,
+          ...(guide ? { guide_topic: topic } : {})
+        });
         window.location.assign(formData.get("_next"));
       });
       return;
