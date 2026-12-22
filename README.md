@@ -17,6 +17,16 @@
 - [How to verify a Yiwugo supplier before paying](https://yiwugoagent.com/blog/verify-yiwugo-supplier-before-payment-checklist-2026.html)
 - [China freight forwarder vs sourcing agent vs 1688/Taobao agent](https://yiwugoagent.com/blog/china-freight-forwarder-sourcing-agent-1688-taobao-agent-guide-2026.html)
 
+## From supplier quotes to carton release
+
+For a mixed order, keep one row per supplier and SKU. Carry the same reference from the quote to the warehouse receipt so a missing carton can be traced back to the order.
+
+| Checkpoint | What to compare | Buyer resource |
+| --- | --- | --- |
+| Before paying | Match the quantity, packaging and delivery point across offers. | [Supplier quotation comparison checklist](https://yiwugoagent.com/blog/china-supplier-quotation-comparison-checklist-2026.html) |
+| At warehouse intake | Reconcile expected and received cartons by supplier. Flag shortages before repacking. | [Mixed-supplier receiving and release checklist](https://yiwugoagent.com/blog/yiwu-agent-mixed-supplier-warehouse-checklist-2026.html) |
+| Before pickup | Match the final carton IDs and quantities to the packing list after any splits. | [Carton marks and packing list guide](https://yiwugoagent.com/blog/china-export-carton-marks-packing-list-checklist-2026.html) |
+
 ## Contact
 
 - Website: [yiwugoagent.com](https://yiwugoagent.com/)
