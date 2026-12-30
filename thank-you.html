@@ -10,6 +10,19 @@
     <link rel="icon" type="image/svg+xml" href="https://yiwugoagent.com/assets/favicon-yiwubridge.svg" />
     <link rel="apple-touch-icon" href="https://yiwugoagent.com/assets/favicon-yiwubridge.svg" />
     <link rel="stylesheet" href="./styles.css" />
+    <script>
+      // Exclude explicitly tagged internal RFQ QA from Analytics, including the confirmation page.
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const hasIncomingCampaign = ["utm_source", "utm_medium", "utm_campaign"].some((key) => params.has(key));
+        const saved = JSON.parse(sessionStorage.getItem("yiwubridgeRfqCampaign") || "{}");
+        if (params.get("utm_source") === "internal_qa" || (!hasIncomingCampaign && saved?.utm_source === "internal_qa")) {
+          window["ga-disable-G-27W27BG511"] = true;
+        }
+      } catch {
+        // Analytics and the inquiry form remain usable without session storage.
+      }
+    </script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-27W27BG511"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -42,6 +55,6 @@
         </div>
       </section>
     </main>
-    <script src="./script.js" defer></script>
+    <script src="./script.js?v=20261230-rfq-v1" defer></script>
   </body>
 </html>

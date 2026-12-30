@@ -665,6 +665,19 @@
         ]
       }
     </script>
+    <script>
+      // Exclude explicitly tagged internal RFQ QA from Analytics, including the confirmation page.
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const hasIncomingCampaign = ["utm_source", "utm_medium", "utm_campaign"].some((key) => params.has(key));
+        const saved = JSON.parse(sessionStorage.getItem("yiwubridgeRfqCampaign") || "{}");
+        if (params.get("utm_source") === "internal_qa" || (!hasIncomingCampaign && saved?.utm_source === "internal_qa")) {
+          window["ga-disable-G-27W27BG511"] = true;
+        }
+      } catch {
+        // Analytics and the inquiry form remain usable without session storage.
+      }
+    </script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-27W27BG511"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -793,6 +806,7 @@
             <h3>How do I verify a China supplier before payment?</h3>
             <p>Check identity, quotation consistency, samples, payment beneficiary, packaging notes, and pre-shipment evidence.</p>
             <a href="./supplier-audit.html">View supplier audit service</a>
+            <p><a href="./index.html?quote=supplier-audit&amp;entry=home-supplier#rfq-form" data-track-intent="rfq_home_supplier_audit">Send your supplier link for review</a></p>
             <p><a href="./blog/how-to-buy-from-yiwugo-safely-2026.html" data-track-intent="homepage_safe_yiwugo_guide">Buying on Yiwugo? Follow the supplier-check and sample checklist</a>.</p>
           </article>
           <article class="intent-card">
@@ -813,13 +827,15 @@
             <span>Shipping cost</span>
             <h3>How can I combine products from different suppliers?</h3>
             <p>Use Yiwu warehouse consolidation to receive mixed suppliers, reduce wasted CBM, and ship one cleaner export order.</p>
-            <a href="./blog/cut-china-shipping-costs-warehouse-consolidation.html">Read consolidation guide</a>
+            <a href="./blog/mixed-supplier-procurement-agent-china-2026.html">Read mixed-supplier procurement guide</a>
+            <p><a href="./index.html?quote=mixed-sku&amp;entry=home-mixed#rfq-form" data-track-intent="rfq_home_mixed_sku">Send your product and carton list</a></p>
           </article>
           <article class="intent-card">
             <span>Amazon FBA</span>
             <h3>Can Yiwu products be prepared for Amazon FBA?</h3>
             <p>Prepare SKU labels, carton marks, packaging photos, pallet or parcel delivery, and fulfillment center shipping records.</p>
             <a href="./amazon-fba-prep-china.html">View Amazon FBA prep service</a>
+            <p><a href="./index.html?quote=fba-trial&amp;entry=home-fba#rfq-form" data-track-intent="rfq_home_fba_trial">Plan your first FBA test order</a></p>
           </article>
           <article class="intent-card">
             <span>Product categories</span>
@@ -1174,6 +1190,7 @@
           <input type="hidden" name="_next" value="https://yiwugoagent.com/thank-you.html" />
           <input type="hidden" name="Lead Source" value="Homepage RFQ form" />
           <input type="hidden" name="Guide Topic" disabled />
+          <input type="hidden" name="Entry Route" disabled />
           <input type="hidden" name="Page URL" id="leadPageUrl" />
           <input type="hidden" name="Referrer" id="leadReferrer" />
           <input type="hidden" name="UTM Source" id="leadUtmSource" />
@@ -1189,6 +1206,7 @@
               <li>No service fee before confirmed shipment</li>
             </ul>
           </div>
+          <p class="form-note" id="rfq-topic-note" hidden aria-live="polite"></p>
           <div class="form-row">
             <label>
               <span>Name</span>
@@ -1603,6 +1621,6 @@
       <span>WhatsApp</span>
     </a>
 
-    <script src="./script.js?v=86ac105" defer></script>
+    <script src="./script.js?v=20261230-rfq-v1" defer></script>
   </body>
 </html>

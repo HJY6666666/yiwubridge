@@ -501,8 +501,52 @@ if (revealItems.length) {
   }
 }
 
+const quoteTopics = new Map([
+  ["drinkware", { label: "Water bottles and tumblers", example: "e.g. 500 ml stainless steel tumbler or supplier link" }],
+  ["jewelry-accessories", { label: "Yiwu District 1 jewelry and accessories", example: "e.g. stainless steel charm bracelet or supplier link" }],
+  ["fba-trial", { label: "Amazon FBA sourcing and prep", example: "e.g. product link, SKU, marketplace", details: "Target price, trial quantity per SKU, marketplace, label or packaging needs, target date." }],
+  ["supplier-audit", { label: "Supplier verification", example: "e.g. supplier store URL and product link", details: "Supplier name, quoted MOQ and price, product specs, payment stage and checks needed." }],
+  ["mixed-sku", { label: "Mixed-SKU consolidation", example: "e.g. SKU list or multiple supplier links", details: "Supplier count, carton dimensions and quantities, destination, readiness dates and shipping needs." }]
+]);
+
+const rfqEntryTopics = new Map([
+  ["home-fba", "fba-trial"], ["fba-service", "fba-trial"], ["fba-guide", "fba-trial"],
+  ["home-supplier", "supplier-audit"], ["audit-service", "supplier-audit"],
+  ["home-mixed", "mixed-sku"], ["mixed-guide", "mixed-sku"]
+]);
+
+const leadParams = new URLSearchParams(window.location.search);
+const campaignKeys = ["utm_source", "utm_medium", "utm_campaign"];
+// Preserve intended campaign labels across same-tab internal navigation, not arbitrary URL parameters.
+function safeCampaignLabel(value) {
+  const label = typeof value === "string" ? value.trim() : "";
+  return /^[A-Za-z0-9_.~+ -]{1,100}$/.test(label) ? label : "";
+}
+const pageCampaign = Object.fromEntries(campaignKeys.map((key) => [key, safeCampaignLabel(leadParams.get(key))]));
+let leadCampaign = pageCampaign;
+try {
+  if (Object.values(pageCampaign).some(Boolean)) {
+    sessionStorage.setItem("yiwubridgeRfqCampaign", JSON.stringify(pageCampaign));
+  } else {
+    const saved = JSON.parse(sessionStorage.getItem("yiwubridgeRfqCampaign") || "{}");
+    leadCampaign = Object.fromEntries(campaignKeys.map((key) => [key, safeCampaignLabel(saved?.[key])]));
+  }
+} catch {
+  // The form remains usable in browsers that disable session storage.
+}
+const internalQaRun = leadCampaign.utm_source === "internal_qa";
+
+function safePagePath(url) {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.origin + parsed.pathname : "";
+  } catch {
+    return "";
+  }
+}
+
 function trackAdEvent(eventName, eventParams = {}) {
-  if (typeof window.gtag !== "function") return;
+  if (internalQaRun || typeof window.gtag !== "function") return;
   window.gtag("event", eventName, {
     event_category: "lead",
     transport_type: "beacon",
@@ -512,13 +556,12 @@ function trackAdEvent(eventName, eventParams = {}) {
 
 const leadForms = document.querySelectorAll("#rfq-form, [data-lead-magnet-form]");
 if (leadForms.length) {
-  const params = new URLSearchParams(window.location.search);
   const sourceFields = {
-    leadPageUrl: window.location.href,
-    leadReferrer: document.referrer || "Direct / no referrer",
-    leadUtmSource: params.get("utm_source") || "",
-    leadUtmMedium: params.get("utm_medium") || "",
-    leadUtmCampaign: params.get("utm_campaign") || ""
+    leadPageUrl: safePagePath(window.location.href),
+    leadReferrer: safePagePath(document.referrer) || "Direct / no referrer",
+    leadUtmSource: leadCampaign.utm_source,
+    leadUtmMedium: leadCampaign.utm_medium,
+    leadUtmCampaign: leadCampaign.utm_campaign
   };
 
   leadForms.forEach((form) => {
@@ -528,17 +571,32 @@ if (leadForms.length) {
     });
 
     if (form.id === "rfq-form") {
-      const quoteTopics = new Map([
-        ["drinkware", { label: "Water bottles and tumblers", example: "e.g. 500 ml stainless steel tumbler or supplier link" }],
-        ["jewelry-accessories", { label: "Yiwu District 1 jewelry and accessories", example: "e.g. stainless steel charm bracelet or supplier link" }]
-      ]);
-      const topic = params.get("quote");
+      const topic = leadParams.get("quote");
       const guide = quoteTopics.get(topic);
+      const entry = leadParams.get("entry");
+      const knownEntry = guide && rfqEntryTopics.get(entry) === topic ? entry : "";
       if (guide) {
         const guideField = form.elements.namedItem("Guide Topic");
-        guideField.value = guide.label;
-        guideField.disabled = false;
-        form.elements.namedItem("Target Products").placeholder = guide.example;
+        const productsField = form.elements.namedItem("Target Products");
+        const messageField = form.elements.namedItem("Message");
+        if (guideField) {
+          guideField.value = guide.label;
+          guideField.disabled = false;
+        }
+        if (productsField) productsField.placeholder = guide.example;
+        if (messageField && guide.details) messageField.placeholder = guide.details;
+        const topicNote = form.querySelector("#rfq-topic-note");
+        if (topicNote && guide.details) {
+          topicNote.textContent = `Request type: ${guide.label}. Share any available details below; we will review your specific requirements.`;
+          topicNote.hidden = false;
+        }
+      }
+      if (knownEntry) {
+        const entryField = form.elements.namedItem("Entry Route");
+        if (entryField) {
+          entryField.value = knownEntry;
+          entryField.disabled = false;
+        }
       }
 
       const submitButton = form.querySelector('button[type="submit"]');
@@ -576,22 +634,23 @@ if (leadForms.length) {
         trackAdEvent("generate_lead", {
           event_label: "contact_form",
           form_id: form.id,
-          ...(guide ? { guide_topic: topic } : {})
+          ...(guide ? { guide_topic: topic } : {}),
+          ...(knownEntry ? { entry_route: knownEntry } : {})
         });
         window.location.assign(formData.get("_next"));
       });
       return;
     }
 
+    // A checklist request is not an RFQ or a qualified lead. Keep the original Formspree
+    // submission and download behavior; this event explicitly records initiation only.
     form.addEventListener("submit", () => {
-      const leadEventParams = {
+      trackAdEvent("checklist_request_started", {
         event_label: "supplier_qc_checklist",
         form_id: form.id || "lead_magnet_form"
-      };
-      trackAdEvent("generate_lead", leadEventParams);
-      trackAdEvent("qualify_lead", leadEventParams);
+      });
       const formStatus = form.querySelector(".form-status");
-      if (formStatus) formStatus.textContent = "Thanks — your checklist download is opening.";
+      if (formStatus) formStatus.textContent = "Sending your checklist request…";
     });
   });
 }
@@ -638,24 +697,31 @@ document.addEventListener("click", (event) => {
   prepareWhatsappLink(link);
 
   const ctaPosition = getWhatsappCtaPosition(link);
-  const prefilledText = getWhatsappPrefilledText(link);
+  const pageServiceTopics = new Map([
+    ["/amazon-fba-prep-china.html", "fba-trial"],
+    ["/blog/first-amazon-fba-test-order-china-2027.html", "fba-trial"],
+    ["/supplier-audit.html", "supplier-audit"],
+    ["/blog/mixed-supplier-procurement-agent-china-2026.html", "mixed-sku"]
+  ]);
+  const topic = link.dataset.serviceTopic || pageServiceTopics.get(window.location.pathname);
   const whatsappEventParams = {
     event_category: "lead",
     event_label: ctaPosition,
     page_path: window.location.pathname,
     cta_position: ctaPosition,
-    prefilled_text: prefilledText,
-    link_url: link.href
+    ...(quoteTopics.has(topic) ? { guide_topic: topic } : {})
   };
 
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({
-    event: "click_whatsapp",
-    ...whatsappEventParams
-  });
-
-  trackAdEvent("click_whatsapp", whatsappEventParams);
-  trackAdEvent("whatsapp_contact_click", whatsappEventParams);
+  // One canonical click event; a click is not confirmation of a WhatsApp inquiry.
+  if (!internalQaRun) {
+    if (typeof window.gtag === "function") {
+      trackAdEvent("click_whatsapp", whatsappEventParams);
+    } else {
+      // Preserve a dataLayer-only integration as fallback, without sending a second event.
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: "click_whatsapp", ...whatsappEventParams });
+    }
+  }
 });
 
 document.querySelectorAll("[data-track-intent]").forEach((link) => {
